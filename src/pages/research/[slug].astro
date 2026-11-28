@@ -9,6 +9,7 @@ import { BrutalCard, BrutalBadge, BrutalButton } from '@/components/ui'
 import { PortableText } from 'astro-portabletext'
 import CustomLink from '../../components/portable-text/CustomLink.astro'
 import TableBlock from '../../components/portable-text/TableBlock.astro'
+import Figure from '../../components/portable-text/Figure.astro'
 import { getResearchResourceBySlug } from '../../lib/sanity'
 import { portableTextToPlainText } from '../../lib/portableText'
 import '../../styles/global.css'
@@ -19,6 +20,9 @@ if (!slug) return Astro.redirect('/404')
 
 const resource = await getResearchResourceBySlug(slug)
 if (!resource) return Astro.redirect('/404')
+const relatedResearch = (Array.isArray(resource.relatedResearch) ? resource.relatedResearch : [])
+  .filter((item) => typeof item?.slug?.current === 'string' && item.slug.current.trim()
+    && typeof item.title === 'string' && item.title.trim())
 
 const base = DEPLOYMENT.siteUrl
 const canonicalUrl = `${base}/research/${resource.slug.current}`
@@ -75,7 +79,7 @@ const structuredData = {
     url: source.url,
     publisher: source.publisher ? { '@type': 'Organization', name: source.publisher } : undefined,
   })),
-  subjectOf: resource.relatedResearch?.map((related) => ({
+  subjectOf: relatedResearch.map((related) => ({
     '@type': 'CreativeWork',
     '@id': `${base}/research/${related.slug.current}`,
     url: `${base}/research/${related.slug.current}`,
@@ -271,7 +275,7 @@ const formatDate = (date?: string) =>
           <article class="prose prose-lg max-w-none">
             <PortableText
               value={resource.body}
-              components={{ mark: { link: CustomLink }, type: { table: TableBlock } }}
+              components={{ mark: { link: CustomLink }, type: { table: TableBlock, image: Figure } }}
             />
           </article>
         ) : null
@@ -355,13 +359,13 @@ const formatDate = (date?: string) =>
       }
 
       {
-        resource.relatedResearch?.length ? (
+        relatedResearch.length ? (
           <section>
             <h2 class="text-2xl font-display font-black uppercase text-fg mb-4">
               Related research
             </h2>
             <div class="grid md:grid-cols-2 gap-4">
-              {resource.relatedResearch.map((related) => (
+              {relatedResearch.map((related) => (
                 <BrutalCard variant="surface" shadow="mint" padding="md">
                   <p class="text-xs font-black uppercase tracking-widest text-secondary-ink mb-2">
                     {related.researchArea || 'Research'}

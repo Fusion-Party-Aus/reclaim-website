@@ -223,7 +223,11 @@ export default defineType({
         {
           type: 'image',
           options: {hotspot: true},
-          fields: [{name: 'alt', type: 'string', title: 'Alternative text'}],
+          fields: [
+            {name: 'alt', type: 'string', title: 'Alternative text'},
+            {name: 'caption', type: 'text', title: 'Caption', rows: 2},
+            {name: 'mobileImage', type: 'image', title: 'Alternate mobile composition'},
+          ],
         },
       ],
     }),

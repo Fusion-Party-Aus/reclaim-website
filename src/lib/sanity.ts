@@ -214,7 +214,7 @@ export async function getResearchResources(): Promise<ResearchResource[]> {
       slug,
       summary
     },
-    "relatedResearch": relatedResearch[]->[defined(@)]{
+    "relatedResearch": (relatedResearch[]->)[_type == "researchResource" && slug.current match "*" && title match "*"]{
       _id,
       title,
       slug,
@@ -239,7 +239,7 @@ export async function getResearchResourceBySlug(slug: string): Promise<ResearchR
       slug,
       summary
     },
-    "relatedResearch": relatedResearch[]->[defined(@)]{
+    "relatedResearch": (relatedResearch[]->)[_type == "researchResource" && slug.current match "*" && title match "*"]{
       _id,
       title,
       slug,
@@ -264,7 +264,7 @@ export async function getResearchForPolicy(policyId: string): Promise<ResearchRe
       slug,
       summary
     },
-    "relatedResearch": relatedResearch[]->[defined(@)]{
+    "relatedResearch": (relatedResearch[]->)[_type == "researchResource" && slug.current match "*" && title match "*"]{
       _id,
       title,
       slug,

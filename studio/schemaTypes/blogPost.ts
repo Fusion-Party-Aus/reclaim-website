@@ -172,6 +172,7 @@ export default defineType({
               type: 'string',
               title: 'Caption',
             },
+            {name: 'mobileImage', type: 'image', title: 'Alternate mobile composition'},
           ],
         },
       ],
