@@ -1,0 +1,50 @@
+---
+import { urlFor } from '../../lib/sanity'
+
+interface AssetImage {
+  asset?: { _ref?: string; _id?: string }
+}
+interface ImageBlock extends AssetImage {
+  _type: 'image'
+  alt?: string
+  caption?: string
+  mobileImage?: AssetImage
+}
+const value = Astro.props.node as ImageBlock | undefined
+const alt = typeof value?.alt === 'string' ? value.alt.trim() : ''
+const caption = typeof value?.caption === 'string' ? value.caption.trim() : ''
+function imageSources(image?: AssetImage) {
+  const ref = image?.asset?._ref || image?.asset?._id || ''
+  const dimensions = /^image-[a-zA-Z0-9]+-(\d+)x(\d+)-[a-zA-Z0-9]+$/.exec(ref)
+  if (!dimensions) return null
+  const width = Number(dimensions[1])
+  const height = Number(dimensions[2])
+  if (width <= 0 || height <= 0) return null
+  const widths = [...new Set([480, 800, 1200, 1600].map((n) => Math.min(n, width)))]
+  const imageUrl = (w: number) => urlFor(ref).width(w).fit('max').url()
+  return {
+    src: imageUrl(widths[widths.length - 1]),
+    srcset: widths.map((w) => `${imageUrl(w)} ${w}w`).join(', '),
+    width, height,
+  }
+}
+const desktop = imageSources(value)
+const mobile = imageSources(value?.mobileImage)
+---
+{
+  desktop && alt && (
+    <figure class="research-figure">
+      <picture>
+        {mobile && <source media="(max-width: 640px)" srcset={mobile.srcset} sizes="100vw" width={mobile.width} height={mobile.height} />}
+        <img src={desktop.src} srcset={desktop.srcset} sizes="(max-width: 768px) 100vw, 900px" width={desktop.width} height={desktop.height} alt={alt} loading="lazy" decoding="async" class="research-figure__image" />
+      </picture>
+      {caption && <figcaption class="research-figure__caption">{caption}</figcaption>}
+    </figure>
+  )
+}
+<style>
+  .research-figure { margin: 2.5rem 0; padding: 0; }
+  .research-figure__image { display: block; width: 100%; height: auto; border: 1px solid var(--color-line, #ded6e7); border-radius: 0.25rem; background: #fff; }
+  .research-figure__caption { margin-top: 0.6rem; color: var(--color-muted, #54465f); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; }
+  @media (max-width: 640px) { .research-figure { margin: 1.75rem 0; } }
+</style>

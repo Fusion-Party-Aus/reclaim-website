@@ -11,6 +11,7 @@ import { urlFor } from '../../lib/sanity'
 import { PortableText } from 'astro-portabletext'
 import CustomLink from '../../components/portable-text/CustomLink.astro'
 import TableBlock from '../../components/portable-text/TableBlock.astro'
+import Figure from '../../components/portable-text/Figure.astro'
 import type { PortableTextBlock } from '../../lib/portableText'
 import '../../styles/global.css'
 import '../../styles/editorial.css'
@@ -280,7 +281,7 @@ const articleStructuredData = {
             value={post.body}
             components={{
               mark: { link: CustomLink },
-              type: { table: TableBlock },
+              type: { table: TableBlock, image: Figure },
             }}
           />
         </div>
